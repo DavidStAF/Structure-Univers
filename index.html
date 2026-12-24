@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La structure de l’Univers : révision</title>
+<meta name="claude:search" content="Jeu de révision en français sur la physique des particules pour le cégep. On choisit un cours, puis on répond à des questions, on remet des étapes en ordre et on complète des diagrammes de Feynman et des tableaux.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#17193b;--mut:#565a80;--line:#c5cade;--acc:#4b35d6;--ok:#0b7a55;--no:#c02a50;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101230;--card:#1b1e45;--ink:#eef0ff;--mut:#a9aed8;--line:#3b407a;--acc:#a595ff;--ok:#4fd6a4;--no:#ff7d9b}}
+:root[data-theme=dark]{--bg:#101230;--card:#1b1e45;--ink:#eef0ff;--mut:#a9aed8;--line:#3b407a;--acc:#a595ff;--ok:#4fd6a4;--no:#ff7d9b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1,h2,.n{font-family:Unbounded,system-ui,sans-serif;line-height:1.25}
+h1{font-size:1.8rem}h2{font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.7rem}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.5rem;padding:.6rem .8rem;cursor:pointer}
+button:hover:enabled{border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tile{text-align:left;min-height:9rem;border-top:8px solid var(--c)}
+.tile .n{font-size:2.6rem;color:var(--c);display:block}
+.tile small,.mut{color:var(--mut)}.tile small{display:block}
+.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.opts{display:grid;gap:.5rem}.opts button{text-align:left}
+.ok{border-color:var(--ok)!important;box-shadow:inset 6px 0 var(--ok)}
+.no{border-color:var(--no)!important;box-shadow:inset 6px 0 var(--no)}
+.bar{height:.5rem;background:var(--line);border-radius:1rem;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.top{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:.6rem;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.5rem 0}
+.tb{display:grid;gap:.3rem;margin:.3rem 0;grid-auto-flow:column;grid-auto-columns:minmax(6.5rem,1fr)}
+.tb>*{border:1px solid var(--line);border-radius:.4rem;padding:.4rem;text-align:center;background:var(--card);min-width:0;width:100%}
+.scroll{overflow-x:auto}
+svg{width:100%;max-height:15rem;fill:var(--ink);stroke:var(--ink);stroke-width:2}
+svg text{stroke:none;font-size:20px}
+svg text,.sym{font-family:"STIX Two Text","Times New Roman",serif}
+.pick{justify-content:flex-start}.pick button{min-width:3.2rem;font-size:1.15rem}.pick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.fb{margin:1rem 0;padding:.8rem 1rem;background:var(--card);border-radius:.5rem}
+</style>
+</head>
+<body><main id="m"></main>
+<script>
+const C=[
+['1','Découverte des particules','#d9467a'],
+['2','Champs quantiques','#2f86d6'],
+['3','Masse et spin','#c67a0a'],
+['4','Accélérateurs et détecteurs','#159a80'],
+['★','Défi : désintégrations et diagrammes','#8a55d9']];
+// m: choix (1er = bon) · o: ordre · a: associer · g: tableau · f: Feynman ('?' = à trouver)
+const Q=[[
+['o','Place ces particules dans l’ordre de leur découverte.',['Électron','Proton','Neutron','Positron'],'Selon les notes : Thomson (1904), Rutherford (1920), Chadwick (1932), Anderson (1933).'],
+['a','Associe chaque scientifique à son modèle de l’atome.',[['Dalton','Sphère solide'],['Thomson','Plum pudding'],['Rutherford','Nucléaire']],'Dalton (1803), Thomson (1904), Rutherford (1911).'],
+['m','Comment le positron et le muon ont-ils été découverts ?',['Rayonnement cosmique et chambre à brouillard','Accélérateur linéaire','Réacteur nucléaire et réservoir d’eau','Bombardement d’une feuille d’or'],'Carl Anderson observait les traînées laissées par les particules chargées.'],
+['m','Quelle est la composition du rayonnement cosmique ?',['89 % protons, 10 % alpha, 1 % électrons','89 % électrons, 10 % protons, 1 % alpha','50 % protons, 50 % neutrons','89 % photons, 10 % muons, 1 % protons'],'Ces particules sont hautement énergétiques.'],
+['m','Pauli a prédit le neutrino parce que, dans la désintégration du neutron…',['il manquait de l’énergie dans les produits','la charge n’était pas conservée','on voyait une trace inconnue','le proton était trop lourd'],'La conservation de l’énergie semblait violée.'],
+['g','Complète l’organisation des hadrons.',[['Hadrons'],['Type','?Mésons','?Baryons'],['Composition','?Quark + antiquark','?3 quarks'],['Exemple de particule','?Pion','?Proton']],'Les mésons et les baryons sont les deux familles de hadrons.'],
+['m','Quelle particule, prédite par le décuplet de baryons, fut découverte en 1964 ?',['Oméga Ω⁻','Lambda Λ⁰','Muon μ⁻','Kaon K⁰'],'La prédiction de l’Ω⁻ a appuyé le « Eightfold Way ».'],
+['m','Pourquoi le muon ne fait-il pas partie du « Eightfold Way » ?',['Il n’est pas composé de quarks','Il est trop instable','Il n’a aucune charge','Il a été découvert trop tard'],'Le muon est fondamental : un « électron » plus massif.'],
+['g','Complète le tableau des fermions du Modèle Standard.',[['Famille','1re gén.','2e gén.','3e gén.'],['Quark +⅔','Up','?Charm','?Top'],['Quark −⅓','?Down','Strange','?Bottom'],['Lepton','Électron','?Muon','?Tau'],['Neutrino','?Neutrino e','Neutrino μ','?Neutrino τ']],'3 générations de quarks et de leptons.'],
+['m','Qu’est-ce qui distingue les trois générations ?',['La masse augmente, les charges se répètent','La charge augmente, la masse reste la même','Seule la 1re génération a des neutrinos','La 3e génération n’a pas de charge'],'Exemple : électron, muon et tau ont tous une charge −e.']
+],[
+['m','Pourquoi la gravité est-elle négligeable entre particules subatomiques ?',['Leurs masses sont minuscules','Elles n’ont aucune masse','La gravité n’agit que sur les planètes','Les gluons l’annulent'],'Les trois autres interactions dominent.'],
+['a','Associe chaque exemple à son type de champ.',[['Température','Scalaire'],['Vent','Vectoriel'],['Déformation de l’espace-temps','Tensoriel']],'Scalaire : un nombre. Vectoriel : grandeur et direction. Tensoriel : une matrice.'],
+['o','Mets ces avancées en ordre chronologique.',['Planck : énergie discrète','Einstein : effet photoélectrique','Bohr : orbites quantifiées','Dirac : champ quantifié','Électrodynamique quantique'],'1900, 1905, 1913, 1927, 1947-1948.'],
+['m','Quelle est l’énergie minimale d’un photon de fréquence f ?',['hf','hf/2','2hf','h/f'],'Le champ a des niveaux N·hf.'],
+['m','Comment un électron peut-il « apparaître de nulle part » ?',['Le champ d’électrons acquiert assez d’énergie','Il se détache toujours d’un atome','Un gluon se transforme en électron','Le vide contient des électrons cachés'],'Un électron est une excitation de son champ (ex. : désintégration β⁻).'],
+['m','Un électron et un positron au repos s’annihilent. Quelle est l’énergie de chaque photon ?',['8,2 × 10⁻¹⁴ J','1,6 × 10⁻¹³ J','2,7 × 10⁻²² J','6,6 × 10⁻³⁴ J'],'Chaque photon a E = mₑc² = 9,109×10⁻³¹ × (3×10⁸)².'],
+['f','Complète : répulsion entre deux électrons.','x',['e⁻','e⁻','?γ','e⁻','?e⁻'],'Ils échangent un photon virtuel.'],
+['m','Quelle fut la première prédiction testée de la théorie des champs quantiques ?',['Le décalage entre les niveaux 2s et 2p','La masse du boson Z','L’existence du top','Le spectre du corps noir'],'Le calcul donnait l’infini ; Feynman, Schwinger et Tomonaga l’ont résolu.'],
+['a','Associe chaque interaction à son médiateur.',[['Électromagnétisme','Photon'],['Faible','Bosons W et Z'],['Forte','Gluon']],'La chromodynamique quantique décrit l’interaction forte.']
+],[
+['m','Qu’est-ce qui explique les différences de masse entre particules fondamentales ?',['L’intensité de leur interaction avec le champ de Higgs','Leur vitesse','Leur charge électrique','Leur spin'],'Plus l’interaction est forte, plus la masse est grande.'],
+['m','Qu’est-ce qui rend le champ de Higgs unique ?',['C’est un champ scalaire dont la valeur minimale n’est pas zéro','Il n’agit que sur les photons','C’est un champ vectoriel nul','Il n’a pas de particule associée'],'Sa particule est le boson de Higgs (≈125 GeV/c²).'],
+['a','Ces champs interagissent-ils avec le champ de Higgs ?',[['Photon','Non'],['Gluon','Non'],['Quark top','Oui'],['Boson Z','Oui'],['Électron','Oui']],'Photons et gluons n’ont aucune masse.'],
+['m','Quels modes de désintégration du Higgs sont les plus faciles à détecter ?',['2 photons, ou 2 Z puis 4 leptons','2 gluons ou 2 neutrinos','2 quarks top','1 électron et 1 proton'],'C’est ainsi qu’il a été identifié au LHC.'],
+['o','Remets l’expérience de Stern-Gerlach dans l’ordre.',['Un four vaporise des atomes d’argent','Les atomes sortent par une petite ouverture','Ils traversent le champ magnétique','Ils frappent la plaque à seulement deux endroits'],'Le spin de l’électron est quantifié : deux valeurs.'],
+['m','Quelles sont les valeurs possibles du spin de l’électron ?',['±ħ/2','0 ou ħ','±ħ','±3ħ/2'],'On dit que l’électron a un spin ½.'],
+['a','Associe chaque nombre quantique à ce qu’il décrit.',[['n','Couche'],['l','Sous-couche'],['mₗ','Alignement de la sous-couche'],['mₛ','Spin']],'Deux électrons d’un atome ne peuvent pas avoir les 4 mêmes.'],
+['a','Fermion ou boson ?',[['Électron','Fermion'],['Proton','Fermion'],['Photon','Boson'],['Méson','Boson'],['Higgs','Boson']],'Spin demi-entier : fermion. Spin entier : boson.'],
+['a','Quel est le spin ?',[['Photon','1'],['Boson Z','1'],['Higgs','0'],['Quark up','½'],['Baryon Δ⁺','3/2']],'Les médiateurs ont un spin 1.'],
+['m','Proton et Δ⁺ sont tous deux uud. Pourquoi le Δ⁺ est-il plus massif ?',['Ses trois spins sont alignés : plus d’énergie','Il contient un quark de plus','Sa charge est plus grande','Il interagit avec les photons'],'E = mc² : plus d’énergie, plus de masse.'],
+['m','Combien de champs fondamentaux compte le Modèle Standard ?',['17','12','16','19'],'6 quarks, 6 leptons, photon, W, Z, gluon et Higgs.']
+],[
+['m','Quel est un inconvénient du rayonnement cosmique ?',['Aucun contrôle sur le lieu et la vitesse des collisions','Ses particules sont trop lentes pour créer des pions','Il ne contient pas de protons','Il coûte très cher à produire'],'D’où l’intérêt des accélérateurs.'],
+['o','Remets le fonctionnement d’un synchrotron dans l’ordre.',['Accélération dans un accélérateur linéaire','Injection dans l’anneau','Plusieurs tours : champ électrique et aimants','Collision'],'Le champ électrique accélère ; le champ magnétique courbe la trajectoire.'],
+['m','Pourquoi l’intérieur d’un accélérateur est-il sous vide ?',['Pour éviter les effets de l’air','Pour refroidir les protons','Pour créer des neutrinos','Pour augmenter la masse'],'Les particules ne doivent pas heurter l’air.'],
+['m','Quel type de collision permet de créer les particules les plus massives ?',['Face-à-face','Sur cible fixe','Les deux sont équivalents','Avec une cible liquide'],'Plus d’énergie est disponible.'],
+['m','Quel est un désavantage du synchrotron ?',['Les particules perdent de l’énergie en émettant des photons','Les particules ne passent qu’une fois','Il n’a pas besoin d’aimants','Il ne permet pas les collisions'],'La perte est pire pour les électrons que pour les protons.'],
+['o','Ordonne les couches du détecteur, du centre vers l’extérieur.',['Chambre de traçage','Calorimètre électromagnétique','Calorimètre hadronique','Chambre à muons'],'Chaque couche mesure des produits différents.'],
+['a','Dans un accélérateur de particules, où chaque particule est-elle détectée ?',[['Électron','Calorimètre électromagnétique'],['Proton','Calorimètre hadronique'],['Muon','Chambre à muons'],['Neutrino','Non détecté']],'Les neutrinos traversent tout le détecteur.'],
+['f','Complète la détection Tcherenkov par un neutron.','x',['νₑ','n','?W⁺','?e⁻','p'],'Le neutron devient un proton et le neutrino devient un électron.'],
+['f','Complète la collision neutrino-électron.','x',['νₑ','e⁻','?Z⁰','?νₑ','e⁻'],'Le neutrino transfère de l’énergie à l’électron.'],
+['m','Qu’est-ce que la radiation de Tcherenkov ?',['Un cône de lumière bleutée émis par un lepton très rapide','La lumière d’une annihilation','Le rayonnement d’un réacteur','Des photons émis par un neutrino'],'Captée par les tubes photomultiplicateurs.'],
+['m','Pourquoi enfouir les détecteurs de neutrinos ?',['Pour bloquer le rayonnement cosmique','Pour augmenter la gravité','Pour les garder au chaud','Parce que les neutrinos viennent du sol'],'Exemple : SNOLAB, sous 2 km de roche.']
+],[
+['f','Complète la désintégration du muon.','d',['μ⁻','?νμ','?W⁻','e⁻','?ν̄ₑ'],'Le muon émet un W⁻ virtuel.'],
+['f','Complète une désintégration du tau.','d',['τ⁻','?ντ','?W⁻','μ⁻','?ν̄μ'],'D’autres produits sont possibles.'],
+['f','Complète une désintégration du W⁻.','v',['W⁻','?e⁻','?ν̄ₑ'],'La charge −e est conservée.'],
+['f','Complète une désintégration du Z⁰.','v',['Z⁰','e⁻','?e⁺'],'Une particule et son antiparticule.'],
+['f','Complète deux désintégrations différentes du boson de Higgs.','h',['H','?γ','?γ','?Z⁰','?Z⁰'],'Les deux modes les plus faciles à détecter : 2 photons, ou 2 Z⁰ qui se désintègrent ensuite en 4 leptons.']
+].concat([
+['π⁰ → Z⁰ + Z⁰','γ + γ','e⁻ + νₑ','W⁺ + W⁻','Les Z sont beaucoup plus massifs que le pion.'],
+['π⁰ → e⁻ + νₑ','e⁻ + e⁺','e⁻ + p','μ⁻ + γ','La charge doit rester nulle.'],
+['π⁻ → μ⁻ + γ','μ⁻ + ν̄μ','μ⁺ + γ','e⁺ + γ','Le nombre leptonique doit être conservé.'],
+['K⁺ → π⁺ + π⁻ + π⁰','π⁺ + π⁺ + π⁻','π⁻ + π⁻ + π⁰','π⁰ + π⁰ + π⁰','La charge +e doit être conservée.'],
+['s → u + W⁺','u + W⁻','d + W⁺','c + W⁻','La charge −⅓ doit être conservée.'],
+['d → c + W⁻','u + W⁻','t + W⁻','u + W⁺','Le charm est beaucoup plus lourd que le down.'],
+['H → t + t̄','b + b̄','t + t','W⁺ + W⁺','Deux tops sont plus lourds que le Higgs.']
+].map(r=>['m',r[0]+' est impossible. Quels produits la rendent possible ?',r.slice(1,4),r[4]]))];
+
+// Variations : [formulations, choix en plus (+ = autre bonne réponse), explication]
+const V=[[
+['<Classe ces particules de la découverte la plus récente à la plus ancienne.|Reconstitue la chronologie des découvertes, de la première à la dernière.'],
+['Qui a proposé quel modèle atomique ?|Relie chaque physicien à son modèle.'],
+['Quelle méthode a permis de découvrir l’anti-électron et le muon ?|D’où venaient les découvertes du positron et du muon ?','+Des traînées de particules venues de l’espace, dans une chambre à brouillard|Expérience de Stern-Gerlach|Collisions au LHC|Effet photoélectrique'],
+['De quoi est fait le rayonnement cosmique ?|Quelle répartition décrit les particules venant de l’espace ?','+Surtout des protons, un peu de particules alpha et d’électrons|89 % alpha, 10 % protons, 1 % électrons|100 % photons|Surtout des neutrons et des muons'],
+['Quel indice a mené à l’hypothèse du neutrino ?|Pourquoi Pauli a-t-il proposé une particule neutre et très légère ?','+l’énergie ne semblait pas conservée|on avait photographié sa trace|la masse du neutron était inconnue|un photon manquait toujours'],
+['Remplis le schéma des hadrons.|Classe les hadrons : type, composition et exemple.'],
+['Le décuplet de baryons annonçait une particule inconnue. Laquelle ?|Quel baryon a été prédit avant d’être observé ?','+Le baryon Ω⁻|Delta Δ⁺⁺|Pion π⁺|Tau τ⁻'],
+['Pourquoi le muon est-il à part du zoo des hadrons ?|Qu’est-ce qui empêche de classer le muon dans le « Eightfold Way » ?','+C’est une particule fondamentale, sans quarks|Il est composé de trois quarks|Il n’a aucune masse|C’est un boson'],
+['Retrouve les cases manquantes du Modèle Standard.|Qui va où ? Complète les familles de fermions.'],
+['Comment les générations se comparent-elles ?|Que change le passage de la 1re à la 3e génération ?','+Mêmes charges, mais particules plus massives|Les charges s’inversent|Les masses diminuent|Le spin augmente']
+],[
+['Pourquoi ignore-t-on la gravité en physique des particules ?|Qu’est-ce qui rend la gravité négligeable à l’échelle subatomique ?','+La masse des particules est minuscule|La gravité n’existe pas dans le vide|Les particules vont trop vite pour elle|Les photons la bloquent'],
+['Scalaire, vectoriel ou tensoriel ?|Classe chaque quantité selon son type de champ.',[['Pression','Scalaire'],['Humidité','Scalaire'],['Champ magnétique','Vectoriel'],['Champ gravitationnel','Vectoriel'],['Forces dans un solide','Tensoriel']]],
+['Construis la ligne du temps.|Place ces étapes de la physique quantique dans l’ordre.'],
+['Un photon de fréquence f transporte au minimum quelle énergie ?|Quel est le premier niveau d’énergie non nul du champ de photons ?','+h × f|h + f|f/h|hf²'],
+['Lors d’une désintégration β⁻, d’où peut venir un électron ?|Comment la théorie des champs explique-t-elle la création d’un électron ?','+Une excitation du champ d’électrons grâce à l’énergie disponible|Il était caché dans le noyau|Il vient d’une orbite voisine|Un photon le transporte sans champ'],
+['Un électron et un positron au repos s’annihilent en deux photons. Quelle est l’énergie de chaque photon ?|Lors d’une annihilation électron-positron au repos, quelle est l’énergie de chaque photon ?','+511 keV|1,02 MeV|938 MeV|9,1 × 10⁻³¹ J'],
+['Complète ce diagramme de répulsion électromagnétique.|Deux particules de même charge se repoussent : trouve ce qui manque.|Identifie les lettres de cette interaction électromagnétique.',['e⁻ e⁻ γ e⁻ e⁻','e⁺ e⁺ γ e⁺ e⁺','μ⁻ e⁻ γ μ⁻ e⁻']],
+['Quel effet a d’abord mis à l’épreuve la théorie des champs quantiques ?|Qu’a-t-on d’abord tenté de calculer avec l’auto-énergie de l’électron ?','+Le décalage de Lamb|La durée de vie du Higgs|La masse des neutrinos|L’effet photoélectrique'],
+['Quelle particule transmet quelle force ?|Associe les médiateurs aux interactions.']
+],[
+['D’où vient la masse des particules fondamentales, et pourquoi diffère-t-elle ?|Pourquoi le quark top est-il bien plus lourd que l’électron ?','+La force du couplage au champ de Higgs|Le nombre de gluons émis|Leur génération de spin|La gravité qu’elles subissent'],
+['En quoi le champ de Higgs est-il particulier ?|Quelle propriété distingue le champ de Higgs ?','+Sa valeur d’énergie minimale est non nulle et il est scalaire|Il transporte une charge électrique|Il n’existe que dans les accélérateurs|C’est un champ tensoriel'],
+['Qui interagit avec le champ de Higgs ?|Oui ou non : ce champ se couple-t-il au Higgs ?',[['Boson W','Oui'],['Muon','Oui'],['Quark up','Oui']]],
+['Comment repère-t-on le plus facilement un boson de Higgs ?|Quelles signatures ont permis d’identifier le Higgs ?','+Deux photons, ou quatre leptons via 2 Z|2 neutrinos ou 2 gluons|1 photon et 1 neutron|Une trace directe du Higgs'],
+['Reconstitue le trajet des atomes d’argent.|Dans quel ordre se déroule l’expérience de Stern-Gerlach ?'],
+['Que peut valoir le spin d’un électron ?|Quelles valeurs l’expérience de Stern-Gerlach révèle-t-elle ?','+±h/4π|0 ou ±ħ/2|±2ħ|±h/2π'],
+['Que représente chaque nombre quantique ?|Décode l’état d’un électron dans un atome.'],
+['Obéit au principe d’exclusion (fermion) ou non (boson) ?|Classe ces particules selon leur spin.',[['Neutron','Fermion'],['Neutrino','Fermion'],['Quark down','Fermion'],['Gluon','Boson'],['Boson W','Boson']]],
+['Attribue son spin à chaque particule.|Retrouve les valeurs de spin.',[['Gluon','1'],['Boson W','1'],['Électron','½'],['Proton','½']]],
+['Comment expliquer l’écart de masse entre le Δ⁺ et le proton ?|Mêmes quarks uud : qu’est-ce qui rend le Δ⁺ plus lourd ?','+L’alignement des trois spins augmente l’énergie|Il contient un antiquark|Il a une charge double|Il est composé de quarks charm'],
+['Combien de champs quantiques fondamentaux connaît-on dans ce modèle ?|Quel est le total des champs du Modèle Standard ?','+Dix-sept|4|25|61']
+],[
+['Pourquoi le rayonnement cosmique est-il peu pratique ?|Quelle limite du rayonnement cosmique a poussé à construire des accélérateurs ?','+On ne contrôle ni l’endroit ni l’énergie des collisions|Il n’arrive que la nuit|Il ne produit jamais de muons|Il est composé seulement de photons'],
+['Comment un synchrotron mène-t-il à une collision ?|Replace les étapes d’un accélérateur circulaire.'],
+['Pourquoi retire-t-on l’air des tubes d’un accélérateur ?|À quoi sert le vide dans un accélérateur ?','+Empêcher l’air de nuire aux particules|Pour créer le champ électrique|Pour supprimer la gravité|Pour produire des positrons'],
+['Pour produire des particules très lourdes, que vaut-il mieux faire ?|Quelle configuration offre le plus d’énergie disponible ?','+Faire entrer deux faisceaux en sens inverse|Arrêter les particules avant le choc|Frapper une feuille d’or immobile|Faire circuler un seul faisceau sans cible'],
+['Qu’est-ce qui limite un accélérateur circulaire ?|Quel inconvénient vient de la trajectoire courbe ?','+Le rayonnement synchrotron fait perdre de l’énergie|Les particules ralentissent faute d’air|On ne peut y accélérer de protons|Le champ électrique ne peut osciller'],
+['<Ordonne les couches du détecteur, de l’extérieur vers le centre.|Quel est l’ordre des couches rencontrées à partir du point de collision ?'],
+['Dans un accélérateur de particules, quelle section détecte chacune de ces particules ?|Associe chaque particule à sa détection dans un accélérateur de particules.',[['Photon','Calorimètre électromagnétique'],['Positron','Calorimètre électromagnétique'],['Neutron','Calorimètre hadronique']]],
+['Complète la détection Tcherenkov par un neutron.|Un neutrino frappe un neutron : trouve ce qui manque.',['νₑ n W⁺ e⁻ p','νμ n W⁺ μ⁻ p','ντ n W⁺ τ⁻ p'],'Le neutron devient un proton et le neutrino devient le lepton chargé correspondant.'],
+['Complète la collision neutrino-électron.|Un neutrino pousse un électron : quelles particules manquent ?',['νₑ e⁻ Z⁰ νₑ e⁻','νμ e⁻ Z⁰ νμ e⁻','ντ e⁻ Z⁰ ντ e⁻']],
+['Qu’observe-t-on avec la lumière de Tcherenkov ?|Comment décrire l’effet Tcherenkov ?','+Une lumière bleutée en cône, produite par un lepton rapide|La chaleur d’un calorimètre|Une traînée de brouillard|Un électron arraché par un photon'],
+['Pourquoi installe-t-on SNOLAB si profondément ?|À quoi servent les kilomètres de roche au-dessus d’un détecteur ?','+À servir de bouclier contre les rayons cosmiques|Pour rapprocher les neutrinos du noyau terrestre|Pour éviter le champ de Higgs|Pour accélérer les neutrinos']
+],[
+['Complète la désintégration du muon.|Trouve les particules manquantes de cette désintégration du muon.',['μ⁻ νμ W⁻ e⁻ ν̄ₑ','μ⁺ ν̄μ W⁺ e⁺ νₑ'],'Le muon (ou l’anti-muon) émet un boson W virtuel.'],
+['Complète une désintégration du tau.|Quelles particules manquent dans cette désintégration du tau ?',['τ⁻ ντ W⁻ μ⁻ ν̄μ','τ⁻ ντ W⁻ e⁻ ν̄ₑ','τ⁺ ν̄τ W⁺ μ⁺ νμ','τ⁺ ν̄τ W⁺ e⁺ νₑ']],
+['Complète une désintégration d’un boson W.|Quel produit manque après ce boson W ?',['W⁻ e⁻ ν̄ₑ','W⁻ μ⁻ ν̄μ','W⁻ τ⁻ ν̄τ','W⁺ e⁺ νₑ','W⁺ μ⁺ νμ'],'La charge et la famille de leptons sont conservées.'],
+['Complète une désintégration du Z⁰.|Que manque-t-il à cette désintégration du Z⁰ ?',['Z⁰ e⁻ e⁺','Z⁰ μ⁻ μ⁺','Z⁰ τ⁻ τ⁺','Z⁰ νμ ν̄μ']],
+['Complète deux désintégrations différentes du boson de Higgs.|Montre deux façons distinctes dont le Higgs peut se désintégrer.|Quels sont les deux modes les plus faciles à détecter pour le Higgs ?'],
+[null,'+e⁻ + e⁺ + γ|H + H|e⁻ + e⁻'],
+[null,'+γ + γ|e⁻ + e⁻|n + νₑ'],
+[null,'+e⁻ + ν̄ₑ|μ⁻ + νμ|μ⁺ + νμ'],
+[null,'+π⁺ + π⁰ + π⁰|π⁺ + π⁺ + π⁺|π⁻ + π⁰'],
+[null,'u + Z⁰|t + W⁺'],
+[null,'c + W⁺|s + W⁻'],
+[null,'+γ + γ|+τ⁻ + τ⁺|t + W⁻']
+]];
+const P=['e⁻','e⁺','μ⁻','μ⁺','τ⁻','νₑ','ν̄ₑ','νμ','ν̄μ','ντ','ν̄τ','γ','Z⁰','W⁺','W⁻','p','n'];
+function vary(k,j){
+const q=Q[k][j],[t,base]=q,[forms,x,why]=V[k][j],r=[...q],pick=a=>mix(a)[0];
+let F=forms?forms.split('|'):[];
+if(!forms){const d=base.split(' est impossible')[0];F=[base,`La désintégration ${d} ne peut pas se produire. Choisis des produits valides.`,`Un étudiant propose ${d}. Comment corriger les produits ?`]}else if(t!='f')F.push(base);
+let text=pick(F);const rev=text[0]=='<';r[1]=rev?text.slice(1):text;
+if(t=='m'){const e=x.split('|');r[2]=[pick([q[2][0],...e.filter(s=>s[0]=='+').map(s=>s.slice(1))]),...mix([...q[2].slice(1),...e.filter(s=>s[0]!='+')]).slice(0,3)]}
+if(t=='o'){const a=[...q[2]];if(a.length>4)a.splice(Math.random()*a.length|0,1);r[2]=rev?a.reverse():a}
+if(t=='a'){const pool=[...q[2],...(x||[])];r.o=pool.map(p=>p[1]);r[2]=mix(pool).slice(0,q[2].length+(x&&q[2].length<4?1:0))}
+if(t=='g'){const g=q[2].map(R=>R.map(v=>v.replace('?','')));let hide;
+if(g[1][0]=='Type'){if(Math.random()<.5)g.slice(1).forEach(R=>{const y=R[1];R[1]=R[2];R[2]=y});
+g[3]=g[3].map(v=>v=='Pion'?pick(['Pion','Kaon','Êta']):v=='Proton'?pick(['Proton','Neutron','Lambda']):v);
+const keep=1+(Math.random()*3|0);hide=(a,b)=>a&&b&&a!=keep}
+else{const h=mix([1,2,3,4].flatMap(a=>[1,2,3].map(b=>a+'-'+b))).slice(0,6);hide=(a,b)=>h.includes(a+'-'+b)}
+r[2]=g.map((R,a)=>R.map((v,b)=>hide(a,b)?'?'+v:v))}
+if(t=='f'&&q[2]!='h'){const L=pick(x).split(' ');
+const B=q[2]=='x'?mix([2,3,4]).slice(0,2):q[2]=='d'?[...mix([1,2]).slice(0,1+(Math.random()*2|0)),pick([3,4])]:[pick([1,2])];
+r[3]=L.map((l,a)=>B.includes(a)?'?'+l:l);
+if(L[0]=='μ⁺'||L[0]=='τ⁺')r[1]=r[1].replace(/du (muon|tau)/,'de l’anti-$1')}
+if(why)r[r.length-1]=why;
+r.j=j;return r}
+const $=s=>document.querySelector(s),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let c,list,i,score,streak,good,miss;
+const best=(k,v)=>{try{if(v!=null)localStorage.setItem('su'+k,v);return +localStorage.getItem('su'+k)||0}catch(e){return 0}};
+function home(){
+$('#m').innerHTML='<h1>La structure de l’Univers</h1><p>Choisis le cours à réviser. Enchaîne les bonnes réponses pour gagner des points bonus.</p><div class="grid">'+C.map((x,k)=>`<button class="tile" style="--c:${x[2]}" onclick="start(${k})"><span class="n">${x[0]}</span><b>${x[1]}</b><small>${Q[k].length} défis${best(k)?`, record : ${best(k)} %`:''}</small></button>`).join('')+'</div>';scrollTo(0,0)}
+function start(k,sub){c=k;list=mix(sub||[...Q[k].keys()]).map(j=>vary(k,j));i=score=streak=good=0;miss=[];ask(!!sub);list.retry=!!sub}
+function sel(ans,opts,label){return `<select data-a="${ans}" aria-label="${label}"><option value="">Choisir…</option>${mix([...new Set(opts)]).map(o=>`<option>${o}</option>`).join('')}</select>`}
+const fmt=(s,svg)=>s.replace(/ν(\u0304?)([ₑμτ])/g,(m,b,f)=>{f=f=='ₑ'?'e':f;return svg?`ν${b}<tspan dy="5" font-size="14">${f}</tspan>`:`<span class="sym">ν${b}<sub>${f}</sub></span>`});
+function diagram(kind,L,start=0){
+let n=start,t='';const names=L.map(l=>l[0]=='?'?'ABCDE'[n++]:l);
+const txt=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${fmt(s,1)}</text>`;
+const line=(x,y,X,Y,l,boson)=>{const anti=/̄|⁺/.test(l.replace('?',''))&&!boson,a=Math.atan2(Y-y,X-x)*180/Math.PI+(anti?180:0);
+const len=Math.hypot(X-x,Y-y),k=Math.round(len/11),w=len/k;
+t+=(/[γZW]/.test(l)?`<path fill="none" transform="translate(${x} ${y}) rotate(${Math.atan2(Y-y,X-x)*180/Math.PI})" d="M0 0q${w/2} -10 ${w} 0${` t${w} 0`.repeat(k-1)}"/>`:`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" ${/H/.test(l)?'stroke-dasharray="7 6"':''}/>`)+(boson||/γ|Z|H|W/.test(l)?'':`<path d="M-7 -6L7 0L-7 6Z" transform="translate(${(x+X)/2} ${(y+Y)/2}) rotate(${a})"/>`)};
+const leg=(x,y,X,Y,k,tx,ty)=>{line(x,y,X,Y,L[k],/[γZHW]/.test(L[k]));t+=txt(tx,ty,names[k])};
+if(kind=='x'){leg(40,20,200,70,0,30,22);leg(40,200,200,150,1,30,208);line(200,70,200,150,L[2],1);t+=txt(225,116,names[2]);leg(200,70,360,20,3,375,22);leg(200,150,360,200,4,375,208)}
+else if(kind=='d'){leg(30,70,140,110,0,20,70);leg(140,110,360,25,1,375,28);line(140,110,250,150,L[2],1);t+=txt(188,156,names[2]);leg(250,150,370,120,3,385,122);leg(250,150,370,205,4,385,212)}
+else{leg(40,110,200,110,0,25,116);leg(200,110,360,40,1,375,40);leg(200,110,360,180,2,375,190)}
+return `<svg viewBox="0 0 400 220" role="img" aria-label="Diagramme de Feynman, le temps va vers la droite">${t}</svg>`}
+function ask(){
+const q=list[i],[type,text]=q;let h='';
+if(type=='m')h='<div class="opts">'+mix(q[2]).map(o=>`<button data-v="${o}">${fmt(o)}</button>`).join('')+'</div>';
+if(type=='o')h='<p class="mut">Touche les éléments dans l’ordre.</p><div class="opts" id="done"></div><div class="row" id="pool">'+mix(q[2]).map(o=>`<button data-v="${o}">${o}</button>`).join('')+'</div>';
+if(type=='a'){const o=q.o;h=q[2].map(p=>`<label class="row"><b>${p[0]}</b>${sel(p[1],o,p[0])}</label>`).join('')}
+if(type=='g'){const o=q[2].flat().filter(v=>v[0]=='?').map(v=>v.slice(1));h='<div class="scroll">'+q[2].map(r=>'<div class="tb">'+r.map(v=>v[0]=='?'?sel(v.slice(1),o,'Case à compléter'):`<div>${v}</div>`).join('')+'</div>').join('')+'</div>'}
+if(type=='f'){const L=q[3],o=[...new Set(L.filter(l=>l[0]=='?').map(l=>l.slice(1)).concat(mix(P).slice(0,6)))];let n=0;
+h=(q[2]=='h'?diagram('v',L.slice(0,3))+diagram('v',['H',...L.slice(3)],2):diagram(q[2],L))+L.filter(l=>l[0]=='?').map(l=>{const k='ABCDE'[n++];return `<div class="row pick" role="group" data-a="${l.slice(1)}" aria-label="${k}"><b>${k}</b>${mix(o).map(v=>`<button data-v="${v}" aria-pressed="false">${fmt(v)}</button>`).join('')}</div>`}).join('')}
+const check=type=='a'||type=='g'||type=='f';
+$('#m').innerHTML=`<div class="top"><button onclick="home()">Changer de cours</button><span>${score} points, série de ${streak}</span></div><div class="bar"><i style="width:${i/list.length*100}%"></i></div><p class="mut">${C[c][1]} : défi ${i+1} sur ${list.length}</p><h2>${fmt(text)}</h2>${h}<div class="row">${check?'<button class="go" id="v">Vérifier</button>':''}${type=='o'?'<button id="r">Recommencer</button>':''}</div><div id="fb" aria-live="polite"></div>`;
+const all=s=>[...document.querySelectorAll(s)];
+if(type=='m')all('.opts button').forEach(b=>b.onclick=()=>{all('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.v==q[2][0])x.classList.add('ok')});const ok=b.dataset.v==q[2][0];if(!ok)b.classList.add('no');end(ok)});
+if(type=='o'){const picked=[];$('#r').onclick=()=>ask();all('#pool button').forEach(b=>b.onclick=()=>{picked.push(b);$('#done').append(b);b.disabled=true;b.textContent=picked.length+'. '+b.dataset.v;
+if(picked.length==q[2].length){let ok=true;picked.forEach((x,k)=>{const y=x.dataset.v==q[2][k];x.classList.add(y?'ok':'no');ok=ok&&y});$('#r').remove();end(ok,ok?'':'Bon ordre : '+q[2].join(', puis '))}})}
+all('.pick button').forEach(b=>b.onclick=()=>{const g=b.parentNode;g.value=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+if(check)$('#v').onclick=()=>{const s=all('select,.pick');if(s.some(x=>!x.value)){$('#fb').textContent='Complète toutes les cases avant de vérifier.';return}
+if(q[2]=='h'){const z=(a,v)=>[s[a],s[a+1]].filter(x=>x.value==v).length;if(z(0,'Z⁰')+z(2,'γ')>z(0,'γ')+z(2,'Z⁰'))s.forEach((x,k)=>x.dataset.a=k<2?'Z⁰':'γ')}
+let ok=true;const fix=[];s.forEach(x=>{const y=x.value==x.dataset.a,p=x.querySelector('[aria-pressed=true]');if(p)p.setAttribute('aria-pressed',false);(p||x).classList.add(y?'ok':'no');x.disabled=true;x.querySelectorAll('button').forEach(b=>b.disabled=true);if(!y){ok=false;fix.push(x.getAttribute('aria-label')+' : '+x.dataset.a)}});$('#v').remove();end(ok,fix.join(' ; '))}}
+function end(ok,fix){
+const q=list[i];if(ok){good++;score+=100+20*streak++}else{streak=0;miss.push(q.j)}
+$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Bravo !':'Pas tout à fait.'}</b> ${fmt(fix||'')}<br>${fmt(q[q.length-1])}</div><button class="go" id="s">${i+1<list.length?'Question suivante':'Voir mon résultat'}</button>`;
+$('#s').onclick=()=>{++i<list.length?(ask(),scrollTo(0,0)):result()};$('#s').scrollIntoView({block:'nearest'})}
+function result(){
+const p=Math.round(good/list.length*100);if(!list.retry&&p>best(c))best(c,p);
+$('#m').innerHTML=`<h1>${p} %</h1><p>${good} réussites sur ${list.length}, ${score} points.</p><p>${p==100?'Sans faute, maîtrise complète !':p>=70?'Solide ! Revois tes erreurs pour viser le sans-faute.':'Relis les notes, puis reprends tes erreurs.'}</p><div class="row">${miss.length?'<button class="go" id="e">Refaire mes erreurs</button>':''}<button onclick="start(c)">Recommencer ce cours</button><button onclick="home()">Changer de cours</button></div>`;
+if(miss.length){const m=miss;$('#e').onclick=()=>start(c,m)}}
+home();
+</script>
+</body>
+</html>
