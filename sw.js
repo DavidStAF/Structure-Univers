@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne : le réseau d'abord (pour recevoir les mises à jour), la copie locale sinon.
-const C='su-v1',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='su-v3',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','splash.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('su-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const garder=(q,r)=>{if(r.ok||r.type==='opaque'){const x=r.clone();caches.open(C).then(c=>c.put(q,x))}return r};
